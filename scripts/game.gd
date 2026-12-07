@@ -16,6 +16,7 @@ var _target_x := 640.0
 var _shake := 0.0
 var _t := 0.0
 var _slow_time := 0.0
+var _magnet_time := 0.0
 
 var _tex := {}
 var basket: Sprite2D
@@ -34,6 +35,7 @@ func _ready() -> void:
 		"bomb": load("res://assets/sprites/bomb.png"),
 		"heart": load("res://assets/sprites/heart.png"),
 		"hourglass": load("res://assets/sprites/hourglass.png"),
+		"magnet": load("res://assets/sprites/magnet.png"),
 	}
 	_build_background()
 	_build_basket()
@@ -50,6 +52,7 @@ func _process(delta: float) -> void:
 
 	_elapsed += delta
 	_slow_time = maxf(0.0, _slow_time - delta)
+	_magnet_time = maxf(0.0, _magnet_time - delta)
 
 	var dir := 0.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
@@ -69,7 +72,10 @@ func _process(delta: float) -> void:
 	var fall_mult := 0.4 if _slow_time > 0.0 else 1.0
 	for it in _items.duplicate():
 		var node: Sprite2D = it["node"]
+		var kind: String = str(it["kind"])
 		node.position.y += float(it["vy"]) * fall_mult * delta
+		if _magnet_time > 0.0 and kind != "bomb" and absf(node.position.x - basket.position.x) < 320.0:
+			node.position.x = move_toward(node.position.x, basket.position.x, 520.0 * delta)
 		if node.position.y > BASKET_Y - 10.0 and node.position.y < BASKET_Y + 32.0 and absf(node.position.x - basket.position.x) < 46.0:
 			_catch(it)
 		elif node.position.y > 760.0:
@@ -208,6 +214,8 @@ func _start_round() -> void:
 	combo = 0
 	lives = 3
 	_elapsed = 0.0
+	_slow_time = 0.0
+	_magnet_time = 0.0
 	_spawn_timer = 0.5
 	_target_x = 640.0
 	basket.position = Vector2(640, BASKET_Y)
@@ -252,6 +260,8 @@ func _spawn_item() -> void:
 		kind = "heart"
 	elif roll < bomb_chance + 0.14:
 		kind = "hourglass"
+	elif roll < bomb_chance + 0.15:
+		kind = "magnet"
 	_spawn_item_at(kind, Vector2(randf_range(70.0, AREA_W - 70.0), -24.0), randf_range(170.0, 220.0) + _elapsed * 1.1)
 
 
@@ -288,6 +298,10 @@ func _catch(it: Dictionary) -> void:
 			_slow_time = 4.0
 			Sfx.play("combo", 0.8)
 			_popup("PELAN 4 DETIK", node.position, Color("8fd3ff"))
+		"magnet":
+			_magnet_time = 6.0
+			Sfx.play("combo", 0.9)
+			_popup("MAGNET 6 DETIK", node.position, Color("ff8fa3"))
 		"bomb":
 			combo = 0
 			lives -= 1

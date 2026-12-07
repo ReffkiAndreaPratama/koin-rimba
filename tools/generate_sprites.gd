@@ -28,6 +28,7 @@ func _init() -> void:
 	_sheet("bomb", [_bomb()], 12, 12)
 	_sheet("heart", [_heart()], 10, 9)
 	_sheet("hourglass", [_hourglass()], 10, 10)
+	_sheet("magnet", [_magnet()], 10, 10)
 	_icon()
 	print("Selesai: aset KOIN RIMBA dibuat.")
 	quit()
@@ -138,6 +139,21 @@ func _hourglass() -> Array:
 		"...kyyk...",
 		"..kyyyyk..",
 		"..kkkkkk..",
+		"..........",
+	]
+
+
+func _magnet() -> Array:
+	return [
+		"..........",
+		"..ww..ww..",
+		"..rr..rr..",
+		"..rr..rr..",
+		"..rr..rr..",
+		"..rrrrrr..",
+		"...rrrr...",
+		"..........",
+		"..........",
 		"..........",
 	]
 
